@@ -1,4 +1,4 @@
-package sn.pmfix.flagfix.kotlin
+package com.pmfixagency.eloko.kotlin
 
 import org.json.JSONObject
 import kotlin.test.Test
@@ -7,16 +7,16 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class FlagFixClientTest {
+class ElokoClientTest {
     @Test
     fun flagsExposureIdentifyAndRetry() {
-        assertEquals("http://localhost:18081", FlagFixClient.resolveIngestHost("http://localhost:18080/", null))
-        assertFailsWith<IllegalArgumentException> { FlagFixClient(sdkKey = "", apiHost = "https://api.flagfix.test") }
+        assertEquals("http://localhost:18081", ElokoClient.resolveIngestHost("http://localhost:18080/", null))
+        assertFailsWith<IllegalArgumentException> { ElokoClient(sdkKey = "", apiHost = "https://api.eloko.test") }
 
         val fake = FakeTransport()
-        val client = FlagFixClient(
+        val client = ElokoClient(
             sdkKey = "ff_development_server-sdk.secret",
-            apiHost = "https://api.flagfix.test",
+            apiHost = "https://api.eloko.test",
             transport = fake,
         )
         client.start()
@@ -55,7 +55,7 @@ class FlagFixClientTest {
     @Test
     fun publicHostAndDefaultFlag() {
         val fake = FakeTransport()
-        val client = FlagFixClient(
+        val client = ElokoClient(
             sdkKey = "ff_development_client-sdk.secret",
             apiHost = "http://localhost:18080/",
             mode = "client",
@@ -74,7 +74,7 @@ class FlagFixClientTest {
         val ingest = fake.calls.last { it.url.endsWith("/events") }
         assertEquals("http://localhost:18081/api/v1/ingest/events", ingest.url)
         val event = JSONObject(ingest.raw).getJSONArray("events").getJSONObject(0)
-        assertEquals("flagfix-kotlin", event.getJSONObject("sdk").getString("name"))
+        assertEquals("eloko-kotlin", event.getJSONObject("sdk").getString("name"))
         assertTrue(event.getString("anonymousId").startsWith("\$device:"))
     }
 
@@ -82,9 +82,9 @@ class FlagFixClientTest {
     fun offlineHoldsTheQueueUntilTheLinkReturns() {
         val fake = FakeTransport()
         val link = ManualConnectivity(online = false)
-        val client = FlagFixClient(
+        val client = ElokoClient(
             sdkKey = "sdk_test_secret",
-            apiHost = "https://api.flagfix.test",
+            apiHost = "https://api.eloko.test",
             transport = fake,
             connectivity = link,
         )
@@ -101,13 +101,13 @@ class FlagFixClientTest {
 
     @Test
     fun fileStorageRestoresIdentityAndPendingEvents() {
-        val file = java.io.File.createTempFile("flagfix", ".json")
+        val file = java.io.File.createTempFile("eloko", ".json")
         file.delete()
         val fake = FakeTransport()
         fake.ingestStatus = 500
-        val first = FlagFixClient(
+        val first = ElokoClient(
             sdkKey = "sdk_test_secret",
-            apiHost = "https://api.flagfix.test",
+            apiHost = "https://api.eloko.test",
             transport = fake,
             storage = FileEventStorage(file),
         )
@@ -117,9 +117,9 @@ class FlagFixClientTest {
         assertTrue(first.flush().remaining > 0)
 
         val secondFake = FakeTransport()
-        val second = FlagFixClient(
+        val second = ElokoClient(
             sdkKey = "sdk_test_secret",
-            apiHost = "https://api.flagfix.test",
+            apiHost = "https://api.eloko.test",
             transport = secondFake,
             storage = FileEventStorage(file),
         )

@@ -1,4 +1,4 @@
-package sn.pmfix.flagfix.kotlin
+package com.pmfixagency.eloko.kotlin
 
 import org.json.JSONArray
 import org.json.JSONObject
@@ -58,7 +58,7 @@ data class FlushResult(val flushed: Int, val remaining: Int)
  * Client Kotlin pour la JVM et Android (`HttpURLConnection`, pas `java.net.http`).
  * `storage` persiste la file et l'identité. `connectivity` bloque l'envoi hors ligne.
  */
-class FlagFixClient(
+class ElokoClient(
     private val sdkKey: String,
     apiHost: String,
     private val mode: String = "server",
@@ -371,12 +371,12 @@ class FlagFixClient(
     }
 
     companion object {
-        const val SDK_NAME = "flagfix-kotlin"
+        const val SDK_NAME = "eloko-kotlin"
         const val SDK_VERSION = "0.1.0"
-        private const val HEADER = "X-FlagFix-Sdk-Key"
+        private const val HEADER = "X-Eloko-Sdk-Key"
 
-        fun server(serverKey: String, apiHost: String) = FlagFixClient(serverKey, apiHost, mode = "server")
-        fun client(clientKey: String, apiHost: String) = FlagFixClient(clientKey, apiHost, mode = "client")
+        fun server(serverKey: String, apiHost: String) = ElokoClient(serverKey, apiHost, mode = "server")
+        fun client(clientKey: String, apiHost: String) = ElokoClient(clientKey, apiHost, mode = "client")
 
         fun resolveIngestHost(apiHost: String, ingestHost: String?): String {
             if (!ingestHost.isNullOrBlank()) return ingestHost.trimEnd('/')

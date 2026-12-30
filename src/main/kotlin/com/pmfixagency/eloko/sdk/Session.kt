@@ -1,4 +1,4 @@
-package sn.pmfix.flagfix.kotlin
+package com.pmfixagency.eloko.kotlin
 
 import org.json.JSONArray
 import org.json.JSONObject
