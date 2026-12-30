@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0">
   <modelVersion>4.0.0</modelVersion>
-  <groupId>sn.pmfix</groupId>
-  <artifactId>flagfix-sdk-kotlin</artifactId>
+  <groupId>com.pmfixagency</groupId>
+  <artifactId>eloko-sdk-kotlin</artifactId>
   <version>0.1.0</version>
-  <name>flagfix-sdk-kotlin</name>
-  <description>SDK FlagFix Kotlin / Android — feature flags et analytics produit</description>
+  <name>eloko-sdk-kotlin</name>
+  <description>SDK Eloko Kotlin / Android — feature flags et analytics produit</description>
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

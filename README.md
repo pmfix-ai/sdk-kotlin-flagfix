@@ -1,25 +1,25 @@
-# FlagFix pour Kotlin
+# Eloko pour Kotlin
 
-Client Kotlin des **feature flags** et de l’**analytics** FlagFix, pour la JVM et Android. Le transport est `HttpURLConnection`, donc il tourne là où `java.net.http` n’existe pas.
+Client Kotlin des **feature flags** et de l’**analytics** Eloko, pour la JVM et Android. Le transport est `HttpURLConnection`, donc il tourne là où `java.net.http` n’existe pas.
 
-Coordonnées Maven : `sn.pmfix:flagfix-sdk-kotlin:0.1.0`. JVM 17.
+Coordonnées Maven : `sn.pmfix:eloko-sdk-kotlin:0.1.0`. JVM 17.
 
-Ne pas mettre ce JAR et `flagfix-sdk` (Java) sur le même classpath : même rôle, deux implémentations.
+Ne pas mettre ce JAR et `eloko-sdk` (Java) sur le même classpath : même rôle, deux implémentations.
 
-Sur un téléphone, brancher [sdk-android-flagfix](https://github.com/pmfix-ai/sdk-android-flagfix) : il ajoute le disque, le réseau et le cycle de vie. Le client serveur JVM Java est [sdk-java-flagfix](https://github.com/pmfix-ai/sdk-java-flagfix).
+Sur un téléphone, brancher [sdk-android-eloko](https://github.com/pmfix-ai/sdk-android-flagfix) : il ajoute le disque, le réseau et le cycle de vie. Le client serveur JVM Java est [sdk-java-eloko](https://github.com/pmfix-ai/sdk-java-flagfix).
 
 ## Installer
 
 ```bash
 git clone https://github.com/pmfix-ai/sdk-kotlin-flagfix.git
-cd sdk-kotlin-flagfix
+cd sdk-kotlin-eloko
 mvn install
 ```
 
 ```xml
 <dependency>
-  <groupId>sn.pmfix</groupId>
-  <artifactId>flagfix-sdk-kotlin</artifactId>
+  <groupId>com.pmfixagency</groupId>
+  <artifactId>eloko-sdk-kotlin</artifactId>
   <version>0.1.0</version>
 </dependency>
 ```
@@ -34,17 +34,17 @@ mvn test
 
 | Fabrique | Clé | Évaluation |
 | --- | --- | --- |
-| `FlagFixClient.server(serverKey, apiHost)` | server | `POST /api/v1/runtime/evaluate-all` |
-| `FlagFixClient.client(clientKey, apiHost)` | client | `POST /api/v1/runtime/evaluate-public` |
+| `ElokoClient.server(serverKey, apiHost)` | server | `POST /api/v1/runtime/evaluate-all` |
+| `ElokoClient.client(clientKey, apiHost)` | client | `POST /api/v1/runtime/evaluate-public` |
 
-En-tête : `X-FlagFix-Sdk-Key`. `apiHost` et la clé sont obligatoires. Le port `18080` envoie l’ingest vers `18081`.
+En-tête : `X-Eloko-Sdk-Key`. `apiHost` et la clé sont obligatoires. Le port `18080` envoie l’ingest vers `18081`.
 
 ## Démarrage
 
 ```kotlin
-val client = FlagFixClient.client(
+val client = ElokoClient.client(
     "ff_development_client-sdk.xxxx",
-    "https://api.flagfix.io",
+    "https://api.eloko.app",
 )
 client.start()
 client.identify("user_123", mapOf("plan" to "pro"))
@@ -63,15 +63,15 @@ Il n’y a pas de timer dans ce client : appeler `flush()` (le plugin Android le
 ## Constructeur
 
 ```kotlin
-FlagFixClient(
+ElokoClient(
     sdkKey = serverKey,
-    apiHost = "https://api.flagfix.io",
+    apiHost = "https://api.eloko.app",
     mode = "server",          // ou "client"
     ingestHost = null,
     transport = null,         // défaut : HttpURLConnection
     maxEvents = 20,
     defaultFlags = mapOf("beta_banner" to false),
-    storage = FileEventStorage(File("/var/lib/flagfix/session.json")),
+    storage = FileEventStorage(File("/var/lib/eloko/session.json")),
     connectivity = ManualConnectivity(online = true),
 )
 ```
