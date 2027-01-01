@@ -93,6 +93,7 @@ class ElokoClient(
     private var generation = 0L
     private var accepted = 0
     private var lastError: String? = null
+    private val trackListeners = java.util.concurrent.CopyOnWriteArrayList<(String) -> Unit>()
 
     init {
         require(sdkKey.isNotBlank()) { "sdkKey is required" }
@@ -149,8 +150,31 @@ class ElokoClient(
         return capture("identify", "\$identify", traits, null)
     }
 
-    fun track(name: String, properties: Map<String, Any?> = emptyMap()): TrackReceipt =
-        capture("track", name, properties, null)
+    fun track(name: String, properties: Map<String, Any?> = emptyMap()): TrackReceipt {
+        val receipt = capture("track", name, properties, null)
+        if (receipt.queued) trackListeners.toList().forEach { listener -> runCatching { listener(name) } }
+        return receipt
+    }
+
+    /** Clé de ciblage courante : l'utilisateur identifié, sinon l'appareil anonyme. */
+    val targetingKey: String get() = userId ?: anonymousId
+
+    /** Traits courants (copie), envoyés au ciblage des questionnaires. */
+    fun currentTraits(): Map<String, Any?> = traits.toMap()
+
+    /** Appelé après chaque `track` accepté (utilisé par [ElokoSurveys]). Retourne le désabonnement. */
+    fun addTrackListener(listener: (String) -> Unit): () -> Unit {
+        trackListeners += listener
+        return { trackListeners -= listener }
+    }
+
+    /** POST JSON vers l'API runtime avec la clé SDK (questionnaires in-app). */
+    fun runtimePost(path: String, body: JSONObject): HttpResult = transport.exchange(
+        "POST",
+        apiHost + path,
+        linkedMapOf(HEADER to sdkKey, "Content-Type" to "application/json"),
+        body.toString().toByteArray(),
+    )
 
     fun trackExperimentExposure(key: String, details: Map<String, Any?> = emptyMap()): TrackReceipt {
         val experiment = flags[key]?.experiment

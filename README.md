@@ -133,3 +133,22 @@ Lot de 20, 256 KiB, plafond 1000 (`QUEUE_FULL`).
 Pas de `bindUser`, `setTraits`, `reset`, `trackExposure` (hors expérience) ni d’abonnement aux flags. Pas de timer. Pas de SSE. Le fichier ne garde pas le snapshot de flags, seulement la file et l’identité.
 
 Le client Java couvre la surface serveur la plus large. Le plugin Android couvre le cycle de vie mobile.
+
+## Questionnaires in-app
+
+`ElokoSurveys` récupère les questionnaires auxquels la personne a droit (`POST /api/v1/runtime/surveys/eligible`). Le serveur applique le ciblage (segments, plateforme, échantillon) et la pression (plafond d’affichages, délai de grâce, déjà répondu ou fermé). Le SDK choisit seulement le moment : écran courant, événement `track`, délai.
+
+```kotlin
+val surveys = ElokoSurveys(client, platform = "ANDROID", locale = "fr")
+surveys.start()                 // écoute les track() du client
+surveys.onSurvey { prompt ->    // appelé hors du thread UI : repasser sur le thread principal
+    prompt.shown()
+    // ... afficher prompt.survey.questions, puis :
+    prompt.submit(listOf(SurveyAnswer("q-nps", 9)), consentAccepted = true) // bloquant
+    // ou prompt.dismiss()
+}
+surveys.refresh()               // bloquant : hors du thread UI
+surveys.setScreen("Checkout")   // à chaque changement d’écran
+```
+
+Un seul questionnaire à la fois, chacun au plus une fois par session. Les réponses ne contiennent aucune donnée personnelle : seule la clé de ciblage est envoyée, et le serveur la pseudonymise.
